@@ -240,14 +240,19 @@
         "purpose": "Fades de painel (placar final, cartão ↔ barra no palco), toast, cartão \"Última performance\", reordenação da fila e do placar da noite."
       },
       {
+        "name": "motion-show",
+        "value": "600ms cubic-bezier(0.16, 1, 0.3, 1) (--motion-show, --ease-show)",
+        "purpose": "Momentos de palco: feixe de luz acendendo, música nova, placar final, player crescendo."
+      },
+      {
         "name": "tab-swap",
         "value": "opacity 150ms; saída absoluta, sem out-in",
         "purpose": "Troca de aba do convidado: a aba que entra e a que sai fazem fade ao mesmo tempo."
       },
       {
         "name": "list-move",
-        "value": "entrada/saída: opacity + translateY(6px) em 150ms; reordenação: transform em 250ms",
-        "purpose": "Fila do convidado (TransitionGroup \"queue\"). A fila do host é renderizada direto, com botões de reordenar."
+        "value": "250ms; entrada: opacity + translateY(12px); saída: opacity + translateX(-24px); reordenação: transform",
+        "purpose": "Filas do convidado e do host (TransitionGroup \"queue\", em main.css). Desligada durante o arrasto no host."
       },
       {
         "name": "rank-move",
@@ -401,7 +406,7 @@
       "Formas: pílula (`rounded-full`) para tudo que se toca; `rounded-lg` para cartões; `rounded-md` para linhas de lista; `rounded` (4px) só no campo de texto e nas miniaturas.",
       "Inter em pesos 400–800. Títulos em 700–800, nunca mais leves.",
       "Ícones de um sistema só (`AppIcon`): traço de 2px, `currentColor`, viewBox 24, tamanhos 16/18/20/24/32.",
-      "Movimento curto: 150ms e 250ms numa curva só; nada de animação decorativa.",
+      "Movimento em dois registros: estados em 150/250ms; momentos de palco em 600ms.",
       "Plano: sem glow, sem gradientes decorativos, sem translucidez."
     ],
     "rules": [
@@ -422,7 +427,7 @@
       },
       {
         "name": "Regra do Movimento Curto",
-        "body": "Transições de estado não passam de 250ms. Exceções: a barra de progresso (1000ms) e a contagem do avanço (5000ms), que medem tempo real, e os loops do equalizador e do pulso de carregamento.",
+        "body": "Transições de estado não passam de 250ms. Exceções: os momentos de palco (600ms), o salto do voto (400ms), a barra de progresso (1000ms) e a contagem do avanço (5000ms), que medem tempo real, e os loops do equalizador, do pulso de carregamento e do feixe no host vazio.",
         "section": "components"
       }
     ],

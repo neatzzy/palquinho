@@ -76,6 +76,24 @@ const FADE_TRANSITION = {
   leaveToClass: 'opacity-0',
 }
 
+// Quem sai larga o lugar na hora: o player muda de tamanho uma vez só, e a troca vira um FLIP.
+const INFO_TRANSITION = { ...FADE_TRANSITION, leaveActiveClass: 'transition-opacity duration-fast ease-standard absolute inset-x-page bottom-5' }
+const FOOTER_TRANSITION = { ...FADE_TRANSITION, leaveActiveClass: `${FADE_TRANSITION.leaveActiveClass} absolute inset-x-0 bottom-0` }
+
+const playerBox = ref<HTMLElement | null>(null)
+watch(showInfo, async () => {
+  const box = playerBox.value
+  const from = box?.getBoundingClientRect()
+  await nextTick()
+  if (!box || !from?.width || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const to = box.getBoundingClientRect()
+  if (!to.width) return
+  box.animate(
+    [{ transformOrigin: 'top', transform: `translateY(${from.top - to.top}px) scale(${from.width / to.width})` }, { transformOrigin: 'top', transform: 'none' }],
+    { duration: 600, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+  )
+})
+
 // Placar do fim da música (5 s) e avanço automático. Some quando a música muda, o host pula
 // ou cancela (botão, Esc). Cancelar mantém a música terminada; "Próxima" continua valendo.
 // Pausar guarda o tempo restante e retoma dele.
@@ -299,7 +317,7 @@ watch(playerReady, (ready) => {
 </script>
 
 <template>
-  <div class="h-dvh w-full flex flex-col gap-2 pt-2 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] overflow-hidden bg-black select-none">
+  <div class="relative h-dvh w-full flex flex-col gap-2 pt-2 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] overflow-hidden bg-black select-none">
     <div class="flex-1 flex gap-2 min-h-0">
       <!-- ═══ MAIN PANEL: player + now singing ═══ -->
       <section aria-label="Palco" class="relative flex-1 flex flex-col min-w-0 rounded-lg bg-surface">
@@ -320,11 +338,12 @@ watch(playerReady, (ready) => {
         </header>
 
         <!-- v-show, not v-if: the YouTube iframe must stay mounted between songs -->
-        <div v-show="currentSong" class="flex-1 flex flex-col gap-5 page-x pb-5 min-h-0">
+        <div v-show="currentSong" class="relative flex-1 flex flex-col gap-5 page-x pb-5 min-h-0">
           <!-- Size container: the player is the largest 16:9 box that fits, centered -->
           <div class="relative flex-1 min-h-0 [container-type:size]">
             <div
-              class="absolute top-0 left-1/2 -translate-x-1/2 h-[100cqh] w-[min(100cqw,calc(100cqh*16/9))] rounded-lg overflow-hidden
+              ref="playerBox"
+              class="absolute top-0 inset-x-0 mx-auto h-[100cqh] w-[min(100cqw,calc(100cqh*16/9))] rounded-lg overflow-hidden
                      bg-elevated shadow-cover
                      [&>*]:absolute [&>*]:inset-0 [&>*]:w-full [&>*]:h-full"
             >
@@ -336,17 +355,17 @@ watch(playerReady, (ready) => {
             </div>
           </div>
 
-          <Transition v-bind="FADE_TRANSITION">
+          <Transition v-bind="INFO_TRANSITION">
             <!-- Quando não cabe lado a lado, o cartão do QR desce para baixo do título; em telas baixas ele fica compacto -->
-            <div v-if="currentSong && showInfo" class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 flex-shrink-0">
+            <div v-if="currentSong && showInfo" :key="currentSong.id" class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 flex-shrink-0">
               <div class="flex-1 min-w-[min(100%,24rem)]">
-                <p class="flex items-center gap-2.5 text-sm font-medium text-subdued whitespace-nowrap">
+                <p style="animation-delay: 120ms" class="rise flex items-center gap-2.5 text-sm font-medium text-subdued whitespace-nowrap">
                   <Equalizer :playing="isPlaying" />
                   Agora cantando
                 </p>
-                <h1 class="mt-2 text-[clamp(32px,5vw,64px)] font-semibold leading-[1.1] line-clamp-2 break-words">{{ currentSong.title }}</h1>
-                <p class="mt-1 text-2xl text-subdued truncate">{{ currentSong.artist }}</p>
-                <div class="mt-3 inline-flex items-center gap-2 py-1 pl-1 pr-4 rounded-full bg-highlight">
+                <h1 style="animation-delay: 180ms" class="rise mt-2 text-[clamp(32px,5vw,64px)] font-semibold leading-[1.1] line-clamp-2 break-words">{{ currentSong.title }}</h1>
+                <p style="animation-delay: 240ms" class="rise mt-1 text-2xl text-subdued truncate">{{ currentSong.artist }}</p>
+                <div style="animation-delay: 300ms" class="rise mt-3 inline-flex items-center gap-2 py-1 pl-1 pr-4 rounded-full bg-highlight">
                   <span class="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-base font-medium">
                     {{ currentSong.addedBy.charAt(0).toUpperCase() }}
                   </span>
@@ -368,21 +387,22 @@ watch(playerReady, (ready) => {
           </Transition>
         </div>
 
-        <div v-if="!currentSong" class="flex-1 flex flex-col items-center justify-center gap-4 text-center px-8">
+        <div v-if="!currentSong" class="relative isolate flex-1 flex flex-col items-center justify-center gap-4 text-center px-8">
           <template v-if="sessionFailed">
             <h1 class="text-2xl font-medium">Não foi possível criar a sala</h1>
             <p class="text-base text-subdued">Verifique sua conexão e recarregue a página.</p>
           </template>
           <template v-else>
-            <h1 class="text-2xl font-medium">Nenhuma música tocando</h1>
-            <p class="text-base text-subdued">Escaneie o QR code com o celular</p>
-            <div v-if="session?.code" class="mt-4 flex flex-wrap items-center justify-center gap-10">
-              <div class="p-3 rounded-lg bg-white">
+            <StageLight sway />
+            <h1 class="rise text-4xl font-semibold leading-tight">Nenhuma música tocando</h1>
+            <p style="animation-delay: 80ms" class="rise text-xl text-subdued">Escaneie o QR code com o celular</p>
+            <div v-if="session?.code" style="animation-delay: 160ms" class="rise mt-4 flex flex-wrap items-center justify-center gap-10">
+              <div class="p-3 rounded-lg bg-white [&>div]:!size-[clamp(180px,32vh,360px)]">
                 <QrCode :value="joinUrl" :size="220" />
               </div>
               <div class="text-left">
                 <p class="text-sm font-medium text-subdued">Ou digite o código</p>
-                <div class="mt-3 px-12 py-4 rounded-full bg-highlight text-white text-5xl font-semibold tracking-[12px]">
+                <div class="mt-3 px-12 py-4 rounded-full bg-hover text-white text-[clamp(48px,8vh,80px)] leading-none font-semibold tracking-[12px]">
                   {{ session.code }}
                 </div>
               </div>
@@ -398,19 +418,20 @@ watch(playerReady, (ready) => {
         <Transition v-bind="FADE_TRANSITION">
           <div
             v-if="endedScore"
-            class="absolute inset-0 z-10 flex items-center justify-center bg-surface rounded-lg"
+            class="absolute inset-0 z-10 isolate flex items-center justify-center bg-surface rounded-lg"
           >
-            <div class="w-[min(90%,640px)] text-center px-10 py-8 rounded-lg bg-elevated">
+            <StageLight />
+            <div class="w-[min(80%,640px)] text-center">
               <p class="text-sm font-medium text-subdued">Placar final</p>
               <p class="mt-2 text-4xl font-semibold truncate">{{ currentSong?.title }}</p>
-              <div class="mt-6 flex items-center justify-center gap-12">
+              <div class="mt-6 flex items-center justify-center gap-16">
                 <div>
-                  <p class="text-6xl font-semibold text-white">{{ endedScore.likes }}</p>
-                  <p class="mt-1 text-base text-subdued">curtidas</p>
+                  <p style="animation-delay: 200ms" class="rise text-[clamp(60px,14vh,128px)] leading-none font-semibold text-white">{{ endedScore.likes }}</p>
+                  <p class="mt-2 text-base text-subdued">curtidas</p>
                 </div>
                 <div>
-                  <p class="text-6xl font-semibold text-negative">{{ endedScore.dislikes }}</p>
-                  <p class="mt-1 text-base text-subdued">não curtiram</p>
+                  <p style="animation-delay: 320ms" class="rise text-[clamp(60px,14vh,128px)] leading-none font-semibold text-negative">{{ endedScore.dislikes }}</p>
+                  <p class="mt-2 text-base text-subdued">não curtiram</p>
                 </div>
               </div>
               <!-- Contagem regressiva: encolhe com scaleX até o avanço automático; pausar congela a animação -->
@@ -431,8 +452,8 @@ watch(playerReady, (ready) => {
                 <button
                   type="button"
                   aria-label="Cancelar avanço automático"
-                  class="min-h-11 px-6 rounded-full bg-highlight hover:bg-hover text-base font-medium
-                         transition-colors duration-fast ease-standard
+                  class="min-h-11 px-6 rounded-full bg-hover hover:bg-muted text-base font-medium
+                         press
                          focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   @click="cancelAutoAdvance"
                 >
@@ -440,8 +461,8 @@ watch(playerReady, (ready) => {
                 </button>
                 <button
                   type="button"
-                  class="min-h-11 px-6 rounded-full bg-highlight hover:bg-hover text-base font-medium
-                         transition-colors duration-fast ease-standard
+                  class="min-h-11 px-6 rounded-full bg-hover hover:bg-muted text-base font-medium
+                         press
                          focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   @click="togglePause"
                 >
@@ -450,7 +471,7 @@ watch(playerReady, (ready) => {
                 <button
                   type="button"
                   class="min-h-11 px-6 rounded-full bg-accent hover:bg-accent-hover text-black text-base font-medium
-                         transition-colors duration-fast ease-standard
+                         press
                          focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   @click="skipToNext"
                 >
@@ -483,14 +504,17 @@ watch(playerReady, (ready) => {
           <p class="text-base">Nenhuma música adicionada ainda</p>
         </div>
 
-        <div v-else class="flex-1 overflow-y-auto scrollbar-thin px-2 pb-2 flex flex-col gap-0.5 min-h-0">
+        <div v-else class="flex-1 overflow-y-auto scrollbar-thin px-2 pb-2 min-h-0">
+          <!-- Sem deslize durante o arrasto: linhas em movimento sob o ponteiro disparariam trocas em vaivém -->
+          <TransitionGroup name="queue" tag="div" :move-class="dragIndex === null ? undefined : 'no-move'" class="relative space-y-0.5">
           <div
             v-for="(item, idx) in localQueue"
             :key="item.id"
             draggable="true"
             :class="[
               'group relative flex items-center gap-3 px-3 py-2 rounded-md cursor-grab active:cursor-grabbing transition-colors duration-fast ease-standard',
-              idx === 0 ? 'bg-highlight' : 'hover:bg-highlight focus-within:bg-highlight'
+              idx === 0 ? 'bg-highlight' : 'hover:bg-highlight focus-within:bg-highlight',
+              dragIndex === idx && 'opacity-40'
             ]"
             @dragstart="onDragStart(idx)"
             @dragover.prevent="onDragOver(idx)"
@@ -547,6 +571,7 @@ watch(playerReady, (ready) => {
               </button>
             </div>
           </div>
+          </TransitionGroup>
         </div>
 
         <!-- ═══ PLACAR DA NOITE: some enquanto ninguém tem curtidas ═══ -->
@@ -582,7 +607,7 @@ watch(playerReady, (ready) => {
 
     <!-- ═══ NOW PLAYING BAR ═══ -->
     <!-- Hidden during the info phase so the player gets the room -->
-    <Transition v-bind="FADE_TRANSITION">
+    <Transition v-bind="FOOTER_TRANSITION">
       <footer v-if="!currentSong || !showInfo" aria-label="Reprodução" class="min-h-[72px] flex-shrink-0 flex items-center gap-6 px-4">
         <template v-if="currentSong">
           <div class="w-[30%] flex items-center gap-3 min-w-0">
@@ -612,7 +637,7 @@ watch(playerReady, (ready) => {
               </button>
               <button
                 class="h-8 flex items-center gap-2 px-4 rounded-full bg-highlight hover:bg-hover text-base font-medium
-                       transition-colors duration-fast ease-standard
+                       press
                        focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 @click="skipToNext"
               >

@@ -225,7 +225,8 @@ async function castVote(v: 'like' | 'dislike') {
 
                 <!-- Current Song -->
                 <!-- Paisagem baixa de celular (≤500px de altura, <768px de largura): capa à esquerda, título e votos à direita, para votar sem rolar -->
-                <div v-if="currentSong" class="[@media(max-height:500px)_and_(max-width:767px)]:flex [@media(max-height:500px)_and_(max-width:767px)]:items-start [@media(max-height:500px)_and_(max-width:767px)]:gap-4">
+                <Transition name="song" mode="out-in">
+                <div v-if="currentSong" :key="currentSong.id" class="[@media(max-height:500px)_and_(max-width:767px)]:flex [@media(max-height:500px)_and_(max-width:767px)]:items-start [@media(max-height:500px)_and_(max-width:767px)]:gap-4">
                   <div class="[@media(max-height:500px)_and_(max-width:767px)]:w-[38%] [@media(max-height:500px)_and_(max-width:767px)]:shrink-0">
                     <p class="flex items-center gap-2 text-xs font-medium text-subdued">
                       <Equalizer :playing="isPlaying" :bars="4" size="sm" />
@@ -265,7 +266,7 @@ async function castVote(v: 'like' | 'dislike') {
                       ]"
                       @click="castVote('like')"
                     >
-                      <AppIcon name="thumbs-up" :size="16" />
+                      <AppIcon name="thumbs-up" :size="18" :class="myVote === 'like' && 'pop'" />
                       Curtir
                     </button>
                     <button
@@ -279,7 +280,7 @@ async function castVote(v: 'like' | 'dislike') {
                       ]"
                       @click="castVote('dislike')"
                     >
-                      <AppIcon name="thumbs-down" :size="16" />
+                      <AppIcon name="thumbs-down" :size="18" :class="myVote === 'dislike' && 'pop'" />
                       Não curtir
                     </button>
                   </div>
@@ -293,10 +294,11 @@ async function castVote(v: 'like' | 'dislike') {
                     <button
                       v-if="effectiveTab === 'live' && queue[0]"
                       type="button"
-                      class="mt-8 w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-elevated hover:bg-hover text-left transition-colors duration-fast ease-standard
+                      class="mt-8 w-full flex items-center gap-3 px-4 py-3 rounded-lg bg-elevated hover:bg-hover text-left press
                              focus:outline-none focus-visible:ring-2 focus-visible:ring-white [@media(max-height:500px)]:hidden"
                       @click="activeTab = 'queue'"
                     >
+                      <img v-if="queue[0].thumbnail" :src="queue[0].thumbnail" alt="" class="w-12 h-12 rounded object-cover bg-muted shrink-0">
                       <div class="min-w-0 flex-1">
                         <p class="text-xs text-subdued">A seguir</p>
                         <p class="mt-0.5 text-base font-medium truncate">{{ queue[0].title }}</p>
@@ -311,17 +313,19 @@ async function castVote(v: 'like' | 'dislike') {
                 </div>
 
                 <!-- No song playing -->
-                <div v-else class="flex flex-col items-center justify-center py-16 text-center gap-2">
+                <div v-else class="relative isolate flex flex-col items-center justify-center py-28 [@media(max-height:500px)]:py-6 text-center gap-2">
+                  <StageLight />
                   <h2 class="text-2xl font-medium">Nenhuma música tocando</h2>
                   <p class="text-sm text-subdued">Adicione uma música na fila</p>
                   <button
-                    class="mt-6 px-8 py-3.5 rounded-full bg-accent hover:bg-accent-hover text-black text-sm font-medium transition-colors duration-fast ease-standard
+                    class="mt-6 px-8 py-3.5 rounded-full bg-accent hover:bg-accent-hover text-black text-sm font-medium press
                            focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
                     @click="activeTab = 'search'"
                   >
                     Buscar música
                   </button>
                 </div>
+                </Transition>
               </section>
 
               <!-- ══ BUSCAR (tela cheia, sempre contida em max-w-xl) ══ -->
@@ -370,9 +374,10 @@ async function castVote(v: 'like' | 'dislike') {
 
                 <div v-else class="flex flex-col gap-0.5">
                   <div
-                    v-for="item in searchResults"
+                    v-for="(item, idx) in searchResults"
                     :key="item.videoId"
-                    class="flex items-center gap-3 p-2 rounded-md hover:bg-hover transition-colors duration-fast ease-standard"
+                    :style="{ animationDelay: `${Math.min(idx, 8) * 40}ms` }"
+                    class="rise flex items-center gap-3 p-2 rounded-md hover:bg-hover transition-colors duration-fast ease-standard"
                   >
                     <img
                       :src="item.thumbnail"
@@ -394,7 +399,7 @@ async function castVote(v: 'like' | 'dislike') {
                     <button
                       v-else
                       :aria-label="`Adicionar ${item.title} à fila`"
-                      class="h-11 px-4 rounded-full border border-outline hover:border-white text-xs font-medium flex-shrink-0 transition-colors duration-fast ease-standard
+                      class="h-11 px-4 rounded-full border border-outline hover:border-white text-xs font-medium flex-shrink-0 press
                              focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                       @click="addToQueue(item)"
                     >
@@ -429,13 +434,14 @@ async function castVote(v: 'like' | 'dislike') {
                   <span class="ml-auto px-2 py-0.5 rounded-full bg-highlight text-xs font-semibold flex-shrink-0">Tocando agora</span>
                 </div>
 
-                <TransitionGroup name="queue" tag="div" class="flex flex-col gap-0.5">
+                <TransitionGroup name="queue" tag="div" class="relative space-y-0.5">
                   <div
                     v-for="(item, idx) in queue"
                     :key="item.id"
                     class="flex items-center gap-3 px-3 py-2 rounded-md"
                   >
                     <span class="w-5 text-center text-sm text-subdued flex-shrink-0">{{ idx + 1 }}</span>
+                    <img v-if="item.thumbnail" :src="item.thumbnail" alt="" class="w-10 h-10 rounded object-cover bg-muted flex-shrink-0">
                     <div class="min-w-0">
                       <p class="text-base font-medium truncate">{{ item.title }}</p>
                       <p class="mt-0.5 text-sm text-subdued truncate">{{ item.addedBy }} · {{ item.artist }}</p>
@@ -466,7 +472,7 @@ async function castVote(v: 'like' | 'dislike') {
     </div>
 
     <!-- Error toast: fica até fechar ou 8 s; o gutter é transparente para não bloquear toques -->
-    <Transition name="fade">
+    <Transition name="toast">
       <div
         v-if="error"
         role="alert"
@@ -495,7 +501,14 @@ async function castVote(v: 'like' | 'dislike') {
 
     <!-- Bottom Navigation: fundo full-bleed, abas contidas na largura da sala -->
     <nav aria-label="Navegação da sala" class="safe-bottom flex-shrink-0 bg-black border-t border-highlight">
-      <div :class="['mx-auto flex w-full', frame]">
+      <div :class="['relative mx-auto flex w-full', frame]">
+        <span
+          class="absolute -top-px left-0 flex justify-center transition-transform duration-base ease-standard pointer-events-none"
+          :style="{ width: `${100 / navTabs.length}%`, transform: `translateX(${navTabs.indexOf(navTab) * 100}%)` }"
+          aria-hidden="true"
+        >
+          <span class="w-10 h-0.5 rounded-full bg-accent" />
+        </span>
         <button
           v-for="tab in navTabs"
           :key="tab"
@@ -524,7 +537,12 @@ async function castVote(v: 'like' | 'dislike') {
 .tab-leave-active { position: absolute; inset: 0 0 auto; pointer-events: none; }
 .tab-enter-from, .tab-leave-to { opacity: 0; }
 
-.queue-enter-active, .queue-leave-active { transition: opacity var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard); }
-.queue-enter-from, .queue-leave-to { opacity: 0; transform: translateY(6px); }
-.queue-move { transition: transform var(--motion-base) var(--ease-standard); }
+/* Troca de música: a anterior sai curta, a nova sobe */
+.song-enter-active { transition: opacity var(--motion-show) var(--ease-show), transform var(--motion-show) var(--ease-show); }
+.song-leave-active { transition: opacity var(--motion-fast) var(--ease-standard); }
+.song-enter-from { opacity: 0; transform: translateY(16px); }
+.song-leave-to { opacity: 0; }
+
+.toast-enter-active, .toast-leave-active { transition: opacity var(--motion-base) var(--ease-standard), transform var(--motion-base) var(--ease-standard); }
+.toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(16px); }
 </style>

@@ -6,11 +6,21 @@
   --motion-fast: 150ms;
   --motion-base: 250ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-show: 600ms;
+  --ease-show: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes eq {
   from { transform: scaleY(0.3); }
   to { transform: scaleY(1); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes pop {
+  40% { transform: scale(1.5) rotate(-12deg); }
 }
 
 @layer base {
@@ -56,6 +66,25 @@ input[type='search']::-webkit-search-cancel-button {
 }
 
 @layer utilities {
+  /* Entrada de um momento de palco; escalone com animation-delay inline */
+  .rise {
+    animation: rise var(--motion-show) var(--ease-show) backwards;
+  }
+
+  .pop {
+    animation: pop 400ms var(--ease-standard);
+  }
+
+  .press {
+    transition: color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard),
+      border-color var(--motion-fast) var(--ease-standard), opacity var(--motion-fast) var(--ease-standard),
+      transform var(--motion-fast) var(--ease-standard);
+  }
+
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
   /* Respeitam notch/safe area em telas de celular; mínimo de 1.25rem/1.5rem no resto */
   .page-x {
     padding-left: max(1.25rem, env(safe-area-inset-left));
@@ -88,12 +117,22 @@ input[type='search']::-webkit-search-cancel-button {
   }
 }
 
+/* Fila (host e sala). Fora de @layer para vencer .relative e .transition-colors da linha.
+   A linha que sai fica absoluta para as outras deslizarem; o pai precisa ser `relative` e em bloco. */
+.queue-enter-active,
+.queue-leave-active { transition: opacity var(--motion-base) var(--ease-standard), transform var(--motion-base) var(--ease-standard); }
+.queue-leave-active { position: absolute; width: 100%; pointer-events: none; }
+.queue-enter-from { opacity: 0; transform: translateY(12px); }
+.queue-leave-to { opacity: 0; transform: translateX(-24px); }
+.queue-move { transition: transform var(--motion-base) var(--ease-standard); }
+
 @media (prefers-reduced-motion: reduce) {
   /* Sem movimento, o equalizador fica parado em alturas distintas (não como um bloco liso). */
   .eq-bar { animation: none !important; transform: scaleY(var(--eq-base, 0.6)); }
 
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

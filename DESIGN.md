@@ -122,7 +122,7 @@ O tom é direto e doméstico: português simples, rótulos curtos ("Ao Vivo", "B
 - Formas: pílula (`rounded-full`) para tudo que se toca; `rounded-lg` para cartões; `rounded-md` para linhas de lista; `rounded` (4px) só no campo de texto e nas miniaturas.
 - Inter em pesos 400, 500 e 600; hierarquia vem do tamanho e da cor, não do peso. Só o logotipo usa 800.
 - Ícones de um sistema só (`AppIcon`): traço de 2px, `currentColor`, viewBox 24, tamanhos 16/18/20/24/32.
-- Movimento curto: 150ms e 250ms numa curva só; nada de animação decorativa.
+- Movimento em dois registros: estados em 150/250ms; momentos de palco (música nova, placar final, luz acendendo) em 600ms.
 - Plano: sem glow, sem gradientes decorativos, sem translucidez.
 
 **Rebrand (nov/2026):** a paleta verde sobre cinza-carvão e o logotipo circular de play lembravam o Spotify (risco de trade dress). Ambos foram aposentados: a paleta é carvão quente com acento âmbar, e o logotipo é uma luminária de palco. Os componentes usam tokens (`bg-accent`, `text-accent`), então a troca foi feita só em `tailwind.config.ts`.
@@ -172,9 +172,9 @@ Um preto de palco, quatro degraus de carvão quente, dois tons de texto e um âm
 - **Title** (500, 1.5rem/24px `text-2xl`, 1.33): nome da música na aba Ao Vivo da sala, títulos de estado vazio e cabeçalho "Fila" da sala. No palco do host, o artista usa a mesma medida em `subdued` e peso 400.
 - **Item** (500, 1rem/16px `text-base`, 1.5): nome da música em linha de lista (fila do convidado, resultados de busca, fila e placar da noite do host), título da música tocando na aba Fila e botões de ação do host ("Próxima").
 - **Body** (400, 0.875rem/14px `text-sm`, 1.43): metadados ("quem pediu · artista" em `subdued`), posição na fila da sala, textos de apoio, mensagens e toast. No host, nenhum texto fica abaixo de 14px, porque a tela é lida a metros de distância.
-- *Label* (caixa alta com tracking) foi aposentado na rebrand: nenhum texto usa caixa alta com tracking. O logotipo "palquinho" usa peso 800 e tamanho próprio, sem tracking (28px na entrada, 18px no host).
+- *Label* (caixa alta com tracking) foi aposentado na rebrand: nenhum texto usa caixa alta com tracking. O logotipo "palquinho" usa peso 800 e tamanho próprio, sem tracking (36px na entrada, 18px no host).
 - **Micro** (500 ativa / 400 inativa, 0.75rem/12px `text-xs`): rótulos da barra de abas da sala, legenda "Última performance" e badge "Tocando agora" (600). Não há texto menor que 12px.
-- **Números de destaque** (só no host): código da sala em 48px (`text-5xl`, 600, `tracking-[12px]`, fonte do sistema); pontuação do placar final em 60px (`text-6xl`, 600).
+- **Números de destaque** (só no host): código da sala em `clamp(48px, 8vh, 80px)` (600, `tracking-[12px]`, fonte do sistema); pontuação do placar final em `clamp(60px, 14vh, 128px)` (600).
 
 Códigos de sala usam `font-mono`: na pílula da sala (12px, tracking 2px), no campo do `join` (tracking 4px) e no código pequeno do cartão de QR do host (16px). O código grande do host não usa `font-mono`.
 
@@ -184,7 +184,7 @@ Códigos de sala usam `font-mono`: na pílula da sala (12px, tracking 2px), no c
 
 ## 4. Elevation & Depth
 
-Plano por padrão. A separação vem do degrau de cor (`surface` → `elevated` → `highlight`) e de bordas de 1px `outline` em botões de contorno. No host, os painéis `surface` ficam sobre a moldura `black` com `gap-2`, o que lê como blocos encaixados. O placar final sobrepõe o palco com `surface`, sem sombra.
+Plano por padrão. A separação vem do degrau de cor (`surface` → `elevated` → `highlight`) e de bordas de 1px `outline` em botões de contorno. No host, os painéis `surface` ficam sobre a moldura `black` com `gap-2`, o que lê como blocos encaixados. O placar final sobrepõe o palco com `surface` e o feixe de luz, sem sombra.
 
 ### Vocabulário de sombra
 
@@ -214,12 +214,12 @@ Fundo `highlight`, texto branco, placeholder `subdued`, `px-4 py-3 text-base`, `
 
 ### Barra inferior de abas (convidado)
 
-Fundo `bg-black` de borda a borda, borda superior `highlight`, `pb-[env(safe-area-inset-bottom)]`. O conteúdo fica centralizado na mesma largura da sala: `max-w-xl`, ou `max-w-4xl` quando a sala está em duas colunas. Abaixo de 768px são três abas `flex-1` (Ao Vivo, Buscar, Fila). A partir de 768px são duas (Ao Vivo, Buscar), porque a Fila já aparece ao lado. Ícone de 18px acima do rótulo em 12px, com 6px de espaço e 12px de padding vertical. Ativa: `accent` e 700, com ícone preenchido (`filled`: "Ao Vivo" vira disco cheio; "Fila" engrossa o traço; "Buscar" ganha lente com preenchimento translúcido). Inativa: `subdued`, branco no hover. A troca de aba é simultânea, sem out-in.
+Fundo `bg-black` de borda a borda, borda superior `highlight`, `pb-[env(safe-area-inset-bottom)]`. O conteúdo fica centralizado na mesma largura da sala: `max-w-xl`, ou `max-w-4xl` quando a sala está em duas colunas. Abaixo de 768px são três abas `flex-1` (Ao Vivo, Buscar, Fila). A partir de 768px são duas (Ao Vivo, Buscar), porque a Fila já aparece ao lado. Ícone de 18px acima do rótulo em 12px, com 6px de espaço e 12px de padding vertical. Ativa: `accent` e 700, com ícone preenchido (`filled`: "Ao Vivo" vira disco cheio; "Fila" engrossa o traço; "Buscar" ganha lente com preenchimento translúcido). Inativa: `subdued`, branco no hover. Um traço `accent` de 40×2px no topo da barra desliza até a aba ativa em 250ms. A troca de aba é simultânea, sem out-in.
 
 ### Fila
 
-- **Convidado (aba Fila):** linha `rounded-md px-3 py-2`: posição (`w-5`, 14px `subdued`), nome em Item (16px 500, truncado) e "quem pediu · artista" em Body (14px, truncado). A música tocando fica num bloco `hover` acima da lista, com equalizador de 3 barras, título em `accent` e badge "Tocando agora". Remover (só nas suas músicas) é um círculo de 44px com X.
-- **Convidado (aba Ao Vivo, "A seguir"):** abaixo dos votos, só no layout de uma coluna e fora da paisagem baixa, cartão `elevated` `rounded-lg px-4 py-3` com a próxima música da fila: rótulo "A seguir" (12px `subdued`), nome em Item e "quem pediu · artista" em Body, com "N na fila" e chevron à direita. Toque abre a aba Fila.
+- **Convidado (aba Fila):** linha `rounded-md px-3 py-2`: posição (`w-5`, 14px `subdued`), capa de 40px, nome em Item (16px 500, truncado) e "quem pediu · artista" em Body (14px, truncado). A música tocando fica num bloco `hover` acima da lista, com equalizador de 3 barras, título em `accent` e badge "Tocando agora". Remover (só nas suas músicas) é um círculo de 44px com X.
+- **Convidado (aba Ao Vivo, "A seguir"):** abaixo dos votos, só no layout de uma coluna e fora da paisagem baixa, cartão `elevated` `rounded-lg px-4 py-3` com a próxima música da fila: capa de 48px, rótulo "A seguir" (12px `subdued`), nome em Item e "quem pediu · artista" em Body, com "N na fila" e chevron à direita. Toque abre a aba Fila.
 - **Host (lateral):** linha `rounded-md px-3 py-2`, arrastável (`cursor-grab`). Posição em 16px; capa de 40px (`rounded`, 4px); nome em Item, em até 2 linhas (`line-clamp-2`); "quem pediu · artista" em 14px, truncado. O item 1 tem fundo `highlight`, posição em `accent` e a badge "Próxima" (`muted`, 14px, 600) logo abaixo dos metadados. Os botões "Mover para cima/baixo" (36px, `rounded-md`, `elevated`, chevrons de 16px) reordenam sem arrastar: ficam num bloco `highlight` sobre o canto direito da linha, aparecem com hover ou foco por teclado e ficam sempre visíveis em dispositivos sem hover. O de cima fica desabilitado no item 1 e o de baixo no último.
 
 ### Player do host (palco)
@@ -230,15 +230,16 @@ Nos primeiros 5 s de cada música, um bloco de informação: "Agora cantando" (1
 
 Depois dos 5 s, rodapé `min-h-[72px]` com capa de 48px, play circular `bg-white` de 32px (hover em `subdued`, `scale(0.95)` no `:active`, anel `accent` no foco), "Próxima" (Botão secundário), barra de progresso `h-1` e contagem da fila ("N na fila" ou "Fila vazia") em 16px `subdued`.
 
-Sem música tocando: título "Nenhuma música tocando" (Title), "Escaneie o QR code com o celular" em 16px `subdued`, QR de 220px e, ao lado, o rótulo "Ou digite o código" (14px 500 em `subdued`) com o código em 48px, texto branco dentro de pílula `highlight`. Esse rótulo é frase, não caixa alta.
+Sem música tocando: título "Nenhuma música tocando" (Headline), "Escaneie o QR code com o celular" em 20px `subdued`, QR de `clamp(180px, 32vh, 360px)` e, ao lado, o rótulo "Ou digite o código" (14px 500 em `subdued`) com o código em `clamp(48px, 8vh, 80px)`, texto branco dentro de pílula `hover`. Esse rótulo é frase, não caixa alta.
 
-Ao fim da música, o overlay "Placar final" (`surface` sobre o palco, cartão `elevated`) mostra o rótulo "Placar final" (14px 500), o título da música em Headline e as curtidas e não curtidas em 60px (curtidas em branco, não curtiram em `negative`). Abaixo, uma barra `accent` que encolhe por 5 s e a linha "Próxima música em N s" (ou "Contagem pausada em N s" quando pausada). Botões de 44px: "Cancelar avanço" e "Pausar" / "Retomar" em `highlight`, "Avançar agora" em `accent`. Esc também cancela. Sem cancelamento, a próxima música entra ao fim da contagem. Pausar guarda o tempo restante e retoma dele; o botão troca o próprio texto ("Pausar" / "Retomar"), sem `aria-pressed`.
+Ao fim da música, o overlay "Placar final" (`surface` sobre o palco, conteúdo direto sobre o feixe de luz, sem cartão) mostra o rótulo "Placar final" (14px 500), o título da música em Headline e as curtidas e não curtidas em `clamp(60px, 14vh, 128px)` (curtidas em branco, não curtiram em `negative`). Abaixo, uma barra `accent` que encolhe por 5 s e a linha "Próxima música em N s" (ou "Contagem pausada em N s" quando pausada). Botões de 44px: "Cancelar avanço" e "Pausar" / "Retomar" em `hover` (hover `muted`), "Avançar agora" em `accent`. Esc também cancela. Sem cancelamento, a próxima música entra ao fim da contagem. Pausar guarda o tempo restante e retoma dele; o botão troca o próprio texto ("Pausar" / "Retomar"), sem `aria-pressed`.
 
 Na lateral, o "Placar da noite" (cartão `elevated`, top 5 cantores com curtidas em linhas `highlight`; contagem em 14px 500 branca; primeiro lugar com a posição em `accent`) fica oculto enquanto ninguém tem curtidas. Lateral de largura `clamp(260px, 26vw, 340px)`.
 
 ### Logotipo, equalizador e ícones
 
-- **Logotipo** (`AppLogo.vue`): luminária de palco pendurada (fio curto e cúpula em meio-círculo), feixe de luz trapezoidal e mancha elíptica no chão, tudo em `accent` (`fill-accent`), sem disco de fundo. Seguido de "palquinho" em minúsculas, 800, sem tracking. 48px com texto de 28px na entrada e 32px com texto de 18px no host. Não aparece na sala do convidado.
+- **Logotipo** (`AppLogo.vue`): luminária de palco pendurada (fio curto e cúpula em meio-círculo), feixe de luz trapezoidal e mancha elíptica no chão, tudo em `accent` (`fill-accent`), sem disco de fundo. Seguido de "palquinho" em minúsculas, 800, sem tracking. 72px com texto de 36px na entrada e 32px com texto de 18px no host. Não aparece na sala do convidado.
+- **Feixe de luz** (`StageLight.vue`): a luz da luminária em escala de tela. Forma chapada (sem gradiente nem glow): feixe em `highlight` e mancha no chão em `hover`, atrás do conteúdo. Acende uma vez ao aparecer. Só em telas sem música em cena: entrada, estado vazio do host e da sala, e placar final. No vazio do host o feixe balança devagar (9 s, ±4°).
 - **Equalizador** (`Equalizer.vue`): grupo de 4 barras `accent` por padrão (3 na aba Fila), barras de 3px (2px no tamanho `sm`) e altura de 14px (12px `sm`, 16px `md`). Toca só enquanto a música toca; cada barra tem ritmo e fase próprios. Parado, as barras ficam em alturas distintas (0,6 / 1 / 0,4 / 0,8), e o mesmo acontece com reduced-motion.
 - **Ícones** (`AppIcon.vue`): traço de 2px, `stroke-linecap` e `linejoin` arredondados, `currentColor`, `aria-hidden`. Tamanhos 16, 18, 20, 24 e 32px. A lista de nomes é fechada: search, list, live (e live-fill), chevron-up/down/right, arrow-up/down, play, pause, x, check, music, thumbs-up/down, host, user, more, vibrate, vibrate-off. Polegares são o voto; setas aparecem só no resultado de votos ("Última performance"); chevrons servem para reordenar e para "Próxima" e "Voltar". Ícones não usam hex.
 
@@ -248,17 +249,18 @@ Toast de erro (sala): `fixed` acima da barra de abas, `highlight`, `rounded-lg`,
 
 ### Movimento
 
-Dois tempos e uma curva, expostos como variáveis em `main.css` (`--motion-fast` 150ms, `--motion-base` 250ms, `--ease-standard` cubic-bezier(0.2, 0, 0, 1)) e como classes do Tailwind (`duration-fast`, `duration-base`, `ease-standard`).
+Dois tempos e uma curva para estados, mais um tempo e uma curva de palco (`--motion-show` 600ms, `--ease-show` cubic-bezier(0.16, 1, 0.3, 1)), expostos como variáveis em `main.css` (`--motion-fast` 150ms, `--motion-base` 250ms, `--ease-standard` cubic-bezier(0.2, 0, 0, 1)) e como classes do Tailwind (`duration-fast`, `duration-base`, `ease-standard`).
 
 - **Estados** (hover, foco, cor, fundo, borda): `duration-fast`, 150ms.
-- **Fades e listas:** 150 a 250ms, só `opacity` e `transform`. A troca de aba é simultânea (a aba que sai fica absoluta, sem out-in). A fila do convidado entra e sai com opacidade e `translateY(6px)` em 150ms e reordena em 250ms. O placar da noite reordena por `transform` em 250ms e entra/sai por opacidade em 150ms. Cartão "Última performance", toast e painéis do palco do host (placar final, cartão ↔ barra) usam fade de 250ms.
+- **Fades e listas:** 150 a 250ms, só `opacity` e `transform`. A troca de aba é simultânea (a aba que sai fica absoluta, sem out-in). As filas do convidado e do host usam a mesma transição (`queue`, em `main.css`): entra subindo 12px, sai 24px para a esquerda e as outras deslizam, em 250ms; durante o arrasto no host o deslize fica desligado. O placar da noite reordena por `transform` em 250ms e entra/sai por opacidade em 150ms. Cartão "Última performance", toast e painéis do palco do host (placar final, cartão ↔ barra) usam fade de 250ms.
+- **Momentos de palco (600ms):** `.rise` (opacidade e 16px para cima), escalonada por `animation-delay`, na música nova, no placar final, no estado vazio, na entrada e nos resultados da busca. Quando o cartão do host dá lugar à barra, o player cresce até o novo tamanho por `transform` (FLIP), sem salto.
 - **Exceções de tempo real:** a barra de progresso do host (`duration-1000`, `ease-linear`, `scaleX`) e a contagem do avanço automático (5 s, `scaleX` de 1 a 0, com pausa por `animation-play-state`). O equalizador roda em loop, ease-in-out, alternado, com durações de 0,9 / 1,1 / 0,7 / 1,0 s; o pulso de carregamento (`animate-pulse`) tem 2 s.
-- **Retorno tátil:** votos `scale(0.95)` no `:active`; play do host `scale(0.95)` no `:active` e hover só de cor, em 150ms.
+- **Retorno tátil:** botões e cartões com `.press` encolhem a 0.97 no `:active`; o polegar escolhido dá um salto (`.pop`, 400ms); votos `scale(0.95)` no `:active`; play do host `scale(0.95)` no `:active` e hover só de cor, em 150ms.
 - **Háptico** (`useHaptic.ts`, Vibration API): padrões distintos por ação. Curtir: pulso de 30 ms. Não curtir: 15-40-15 ms. Adicionar à fila: pulso de 20 ms. Remover: 10-30-10 ms, mais leve que o voto para não confundir. Desligável pelo botão de vibração no cabeçalho da sala (preferência salva no navegador); o botão só aparece onde há suporte. O háptico não dispara com `prefers-reduced-motion`.
 - **Avanço automático do host:** ao fim da música, o placar final fica 5 s e a próxima entra. Controles: "Cancelar avanço" (botão e Esc) fecha o placar e deixa a música terminada na tela, sem avançar; "Pausar" / "Retomar" guarda o tempo restante; "Avançar agora" e "Próxima" cancelam a contagem antes de pular. A contagem aparece também em texto, porque a barra zera de imediato com reduced-motion.
-- **Reduced motion:** `main.css` zera duração de animação e transição em tudo, e o equalizador fica parado em alturas distintas (0,6 / 1 / 0,4 / 0,8), não como bloco liso.
+- **Reduced motion:** `main.css` zera duração e atraso de animação em tudo (e a duração das transições), o FLIP do player não roda, e o equalizador fica parado em alturas distintas (0,6 / 1 / 0,4 / 0,8), não como bloco liso.
 
-**Regra do Movimento Curto.** Transições de estado não passam de 250ms. Exceções: a barra de progresso (1000ms) e a contagem do avanço (5000ms), que medem tempo real, e os loops do equalizador e do pulso de carregamento.
+**Regra do Movimento Curto.** Transições de estado não passam de 250ms. Exceções: os momentos de palco (600ms) e o salto do voto (400ms); a barra de progresso (1000ms) e a contagem do avanço (5000ms), que medem tempo real; e os loops do equalizador, do pulso de carregamento e do feixe no host vazio.
 
 ### Layout
 
